@@ -1,0 +1,330 @@
+        /* 1. Global Reset & Body Background */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* พื้นหลัง Gradient สีม่วง-น้ำเงิน ตามแบบ */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #333;
+            display: flex;
+            justify-content: center;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 950px;
+            /* ความกว้างคอนเทนเนอร์ */
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* 2. Card General Style */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            /* เงานุ่มๆ */
+            padding: 2rem;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        /* 3. Header Section */
+        .header-card {
+            text-align: center;
+            border-top: 5px solid #ff9f43;
+            /* เส้นสีส้มด้านบน */
+            padding: 1.5rem;
+        }
+
+        .header-card h1 {
+            font-size: 1.8rem;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header-card i {
+            color: #e67e22;
+        }
+
+        .header-card p {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        /* 4. Form Section */
+        .card-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header h2 i {
+            color: #6c5ce7;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #2d3436;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: #fafafa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+            outline: none;
+            background-color: white;
+        }
+
+        .btn-submit {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            background-color: #5b4bc4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        /* 5. Summary & List Section */
+        .filter-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-wrapper select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #dfe6e9;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Status Boxes (กล่องสรุป 3 สี) */
+        .status-summary {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .status-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s;
+        }
+
+        .status-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .status-box i {
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .status-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* สีประจำสถานะ */
+        .status-box.todo {
+            background-color: #ffeaa7;
+            color: #d35400;
+            border-bottom: 4px solid #fdcb6e;
+        }
+
+        .status-box.progress {
+            background-color: #ffe0b2;
+            color: #e67e22;
+            border-bottom: 4px solid #ffcc80;
+        }
+
+        .status-box.done {
+            background-color: #c8f7c5;
+            color: #27ae60;
+            border-bottom: 4px solid #2ecc71;
+        }
+
+        /* Grid Layout สำหรับ Tasks */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Task Item Card */
+        .task-item {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.2s;
+            border-left: 5px solid #ccc;
+            /* Default border */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 180px;
+        }
+
+        .task-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            background: white;
+        }
+
+        .task-item h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+            color: #2d3436;
+            padding-right: 20px;
+            /* เผื่อพื้นที่ให้ Badge */
+        }
+
+        .task-item p {
+            font-size: 0.95rem;
+            color: #636e72;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        /* Badge มุมขวาบน */
+        .task-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* สีขอบและ Badge ตามสถานะ */
+        .task-item.border-todo {
+            border-left-color: #ff7675;
+        }
+
+        .badge-todo {
+            background-color: #ff7675;
+        }
+
+        .task-item.border-progress {
+            border-left-color: #fdcb6e;
+        }
+
+        .badge-progress {
+            background-color: #fdcb6e;
+        }
+
+        .task-item.border-done {
+            border-left-color: #00b894;
+        }
+
+        .badge-done {
+            background-color: #00b894;
+        }
+
+        .btn-delete {
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            align-self: flex-start;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-delete:hover {
+            background-color: #d63031;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .status-summary {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .filter-wrapper {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
