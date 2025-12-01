@@ -1,148 +1,266 @@
- const API = "/api/tasks";
+const API = "/api/tasks";
 
-        // Mock Data สำหรับโชว์ใน Preview (เผื่อยังไม่ได้ต่อ Backend)
-        // ถ้าคุณมี Backend แล้ว โค้ดจะพยายาม Fetch ก่อน ถ้า error จะใช้ Mock นี้แทนเพื่อให้เห็นภาพ
-        let mockTasks = [
-            { id: 1, title: "Design UI", description: "Create Figma mockup for task board", status: "Done" },
-            { id: 2, title: "Setup Database", description: "Install SQLite and create schema", status: "Done" },
-            { id: 3, title: "Build API", description: "Implement GET and POST routes in Node.js", status: "In Progress" },
-            { id: 4, title: "Frontend Logic", description: "Connect fetch API with UI", status: "To Do" },
-            { id: 5, title: "Testing", description: "Test all CRUD operations", status: "To Do" }
-        ];
+// Mock Data สำหรับ Preview
+let mockTasks = [
+  {
+    id: 1,
+    title: "Design UI",
+    description: "Create Figma mockup for task board",
+    status: "Done",
+    priority: "High",
+  },
+  {
+    id: 2,
+    title: "Setup Database",
+    description: "Install SQLite and create schema",
+    status: "Done",
+    priority: "Medium",
+  },
+  {
+    id: 3,
+    title: "Build API",
+    description: "Implement GET and POST routes in Node.js",
+    status: "In Progress",
+    priority: "High",
+  },
+  {
+    id: 4,
+    title: "Frontend Logic",
+    description: "Connect fetch API with UI",
+    status: "To Do",
+    priority: "Medium",
+  },
+  {
+    id: 5,
+    title: "Testing",
+    description: "Test all CRUD operations",
+    status: "To Do",
+    priority: "Low",
+  },
+];
 
-        let allTasks = []; // ตัวแปรเก็บงานทั้งหมดใน Memory
+let allTasks = [];
 
-        document.addEventListener("DOMContentLoaded", () => {
-            loadTasks();
-            
-            // Event Listener สำหรับ Filter
-            document.getElementById("filterStatus").addEventListener("change", renderTasks);
-        });
+document.addEventListener("DOMContentLoaded", () => {
+  loadTasks();
+  document
+    .getElementById("filterStatus")
+    .addEventListener("change", renderTasks);
 
-        // 1. Add Task Logic
-        const taskForm = document.getElementById("taskForm");
-        taskForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            
-            const newTask = {
-                title: document.getElementById("taskTitle").value,
-                description: document.getElementById("taskDesc").value,
-                status: document.getElementById("taskStatus").value,
-            };
+  setupDragAndDrop();
+});
 
-            try {
-                // พยายามส่งไป API จริง
-                const res = await fetch(API, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(newTask),
-                });
-                
-                if (!res.ok) throw new Error("API not found, using mock data");
-                
-                e.target.reset();
-                loadTasks(); // โหลดใหม่จาก Server
+// 1. Add Task
+const taskForm = document.getElementById("taskForm");
+taskForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-            } catch (error) {
-                console.warn("API Error (Preview Mode):", error);
-                // Fallback: เพิ่มลง Mock Data เพื่อให้ดูผลลัพธ์ได้
-                newTask.id = Date.now();
-                mockTasks.push(newTask);
-                allTasks = mockTasks; 
-                e.target.reset();
-                renderTasks(); // Render ใหม่ทันที
-            }
-        });
+  const newTask = {
+    title: document.getElementById("taskTitle").value,
+    description: document.getElementById("taskDesc").value,
+    status: document.getElementById("taskStatus").value,
+    priority: document.getElementById("taskPriority").value || "Medium",
+  };
 
-        // 2. Load Tasks (Fetch & Calculate)
-        async function loadTasks() {
-            try {
-                const res = await fetch(API);
-                if (!res.ok) throw new Error("API not found");
-                
-                const responseData = await res.json();
-                allTasks = responseData.data || []; 
-                renderTasks();
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newTask),
+    });
 
-            } catch (error) {
-                console.warn("Using Mock Data for Preview:", error);
-                allTasks = mockTasks; // ใช้ข้อมูลจำลองถ้า Fetch ไม่ได้
-                renderTasks();
-            }
-        }
+    if (!res.ok) throw new Error("API not found");
 
-        // 3. Render Logic (Display & Filter)
-        function renderTasks() {
-            // คำนวณจำนวนงาน (Summary)
-            const countTodo = allTasks.filter(t => t.status === 'To Do').length;
-            const countProgress = allTasks.filter(t => t.status === 'In Progress').length;
-            const countDone = allTasks.filter(t => t.status === 'Done').length;
+    e.target.reset();
+    loadTasks();
+  } catch (err) {
+    console.warn("API Error (Preview Mode):", err);
+    newTask.id = Date.now();
+    mockTasks.push(newTask);
+    allTasks = mockTasks;
+    e.target.reset();
+    renderTasks();
+  }
+});
 
-            // อัปเดตตัวเลข
-            document.getElementById('count-todo').innerText = countTodo;
-            document.getElementById('count-progress').innerText = countProgress;
-            document.getElementById('count-done').innerText = countDone;
+// 2. Load Tasks
+async function loadTasks() {
+  try {
+    const res = await fetch(API);
+    if (!res.ok) throw new Error("API not found");
+    const data = await res.json();
 
-            // กรองข้อมูลตาม Dropdown
-            const filterValue = document.getElementById("filterStatus").value;
-            const filteredData = filterValue === "All" 
-                ? allTasks 
-                : allTasks.filter(t => t.status === filterValue);
+    // เผื่อ backend ยังไม่ได้ส่ง priority มา ให้ default = Medium
+    allTasks = (data.data || []).map((t) => ({
+      ...t,
+      priority: t.priority || "Medium",
+    }));
 
-            // สร้าง HTML
-            const container = document.getElementById("taskList");
-            
-            if (filteredData.length === 0) {
-                container.innerHTML = `
-                    <div style="grid-column: 1/-1; text-align: center; color: #999; padding: 2rem;">
-                        <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
-                        <p>No tasks found in this category.</p>
-                    </div>
-                `;
-                return;
-            }
+    renderTasks();
+  } catch (err) {
+    console.warn("Using Mock Data:", err);
+    allTasks = mockTasks;
+    renderTasks();
+  }
+}
 
-            container.innerHTML = filteredData.map((task) => {
-                // เลือก Class สีให้ตรงกับ Status
-                let borderClass = "border-todo";
-                let badgeClass = "badge-todo";
-                
-                if (task.status === "In Progress") {
-                    borderClass = "border-progress";
-                    badgeClass = "badge-progress";
-                } else if (task.status === "Done") {
-                    borderClass = "border-done";
-                    badgeClass = "badge-done";
-                }
+// 3. Render Board
+function renderTasks() {
+  // summary
+  const countTodo = allTasks.filter((t) => t.status === "To Do").length;
+  const countProgress = allTasks.filter(
+    (t) => t.status === "In Progress"
+  ).length;
+  const countDone = allTasks.filter((t) => t.status === "Done").length;
 
-                return `
-                    <div class="task-item ${borderClass}">
-                        <span class="task-badge ${badgeClass}">${task.status}</span>
-                        <div>
-                            <h3>${task.title}</h3>
-                            <p>${task.description || "-"}</p>
-                        </div>
-                        <button class="btn-delete" onclick="deleteTask(${task.id})">
-                            <i class="fas fa-trash-alt"></i> Delete
-                        </button>
-                    </div>
-                `;
-            }).join("");
-        }
+  document.getElementById("count-todo").innerText = countTodo;
+  document.getElementById("count-progress").innerText = countProgress;
+  document.getElementById("count-done").innerText = countDone;
 
-        // 4. Delete Task Logic
-        async function deleteTask(id) {
-            if (!confirm("Are you sure you want to delete this task?")) return;
+  const filterValue = document.getElementById("filterStatus").value;
 
-            try {
-                const res = await fetch(`${API}/${id}`, { method: "DELETE" });
-                if (!res.ok) throw new Error("API not found");
-                loadTasks();
-            } catch (error) {
-                console.warn("API Error (Preview Mode):", error);
-                // ลบจาก Mock Data
-                mockTasks = mockTasks.filter(t => t.id !== id);
-                allTasks = mockTasks;
-                renderTasks();
-            }
-        }
+  // เคลียร์คอลัมน์
+  const colTodo = document.getElementById("col-todo");
+  const colInProgress = document.getElementById("col-inprogress");
+  const colDone = document.getElementById("col-done");
+  [colTodo, colInProgress, colDone].forEach((col) => (col.innerHTML = ""));
+
+  const tasksToRender =
+    filterValue === "All"
+      ? allTasks
+      : allTasks.filter((t) => t.status === filterValue);
+
+  if (tasksToRender.length === 0) {
+    colTodo.innerHTML = `
+      <div class="empty-placeholder">
+        <i class="fas fa-folder-open"></i>
+        <p>No tasks found in this category.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // วาดการ์ดลงแต่ละคอลัมน์
+  tasksToRender.forEach((task) => {
+    const card = document.createElement("div");
+    card.className = "task-card";
+    card.setAttribute("draggable", "true");
+    card.dataset.id = task.id;
+    card.dataset.status = task.status;
+
+    // เลือกคลาสสีตามสถานะ
+    let borderClass = "border-todo";
+    let badgeClass = "badge-todo";
+    if (task.status === "In Progress") {
+      borderClass = "border-progress";
+      badgeClass = "badge-progress";
+    } else if (task.status === "Done") {
+      borderClass = "border-done";
+      badgeClass = "badge-done";
+    }
+    card.classList.add(borderClass);
+
+    // คลาส priority สำหรับ badge
+    const priority = task.priority || "Medium";
+    const priorityClass = "priority-" + priority.toLowerCase();
+
+    card.innerHTML = `
+      <span class="task-badge ${badgeClass}">${task.status}</span>
+      <div class="task-card-content">
+        <h3>${task.title}</h3>
+        <div class="task-card-meta">
+          <span class="priority-badge ${priorityClass}">
+            ${priority}
+          </span>
+        </div>
+        <p>${task.description || "-"}</p>
+      </div>
+      <div class="task-card-footer">
+        <button class="btn-delete" data-id="${task.id}">
+          <i class="fas fa-trash-alt"></i> Delete
+        </button>
+      </div>
+    `;
+
+    // ผูก event ลบ
+    card.querySelector(".btn-delete").addEventListener("click", () => {
+      deleteTask(task.id);
+    });
+
+    // ผูก drag event
+    card.addEventListener("dragstart", handleDragStart);
+
+    if (task.status === "To Do") colTodo.appendChild(card);
+    else if (task.status === "In Progress") colInProgress.appendChild(card);
+    else if (task.status === "Done") colDone.appendChild(card);
+  });
+}
+
+// 4. Delete
+async function deleteTask(id) {
+  if (!confirm("Are you sure you want to delete this task?")) return;
+
+  try {
+    const res = await fetch(`${API}/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("API not found");
+    loadTasks();
+  } catch (err) {
+    console.warn("API Error (Preview Mode):", err);
+    mockTasks = mockTasks.filter((t) => t.id !== id);
+    allTasks = mockTasks;
+    renderTasks();
+  }
+}
+
+// 5. Drag & Drop เหมือน Trello
+let draggedId = null;
+
+function handleDragStart(e) {
+  draggedId = e.target.dataset.id;
+  e.dataTransfer.effectAllowed = "move";
+}
+
+function setupDragAndDrop() {
+  const columns = document.querySelectorAll(".board-column-body");
+
+  columns.forEach((col) => {
+    col.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      col.classList.add("drop-hover");
+    });
+
+    col.addEventListener("dragleave", () => {
+      col.classList.remove("drop-hover");
+    });
+
+    col.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      col.classList.remove("drop-hover");
+      if (!draggedId) return;
+
+      const newStatus = col.parentElement.getAttribute("data-status");
+      await changeTaskStatus(Number(draggedId), newStatus);
+      draggedId = null;
+    });
+  });
+}
+
+async function changeTaskStatus(id, newStatus) {
+  try {
+    const res = await fetch(`${API}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus }),
+    });
+
+    if (!res.ok) throw new Error("API not found");
+    loadTasks();
+  } catch (err) {
+    console.warn("API Error (Preview Mode):", err);
+    mockTasks = mockTasks.map((t) =>
+      t.id === id ? { ...t, status: newStatus } : t
+    );
+    allTasks = mockTasks;
+    renderTasks();
+  }
+}
